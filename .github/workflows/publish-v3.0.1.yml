@@ -1,0 +1,35 @@
+name: Publier le firmware 3.0.1
+
+on:
+  push:
+    branches: [main]
+    paths: ['releases/v3.0.1/**', '.github/workflows/publish-v3.0.1.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mgfscent-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verifier le firmware livre
+        run: |
+          python3 tools/prepare_release.py releases/v3.0.1/MGF_SCENT_C5_V3_0_1_upgrade_app.bin --repository HOLDINGMGF/mgfscent-updates --tag v3.0.1 --version 3.0.1 --output /tmp/manifest.json
+          python3 -c "import json; assert json.load(open('/tmp/manifest.json')) == json.load(open('releases/v3.0.1/manifest.json'))"
+      - name: Joindre les fichiers puis publier le brouillon valide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view v3.0.1 --repo HOLDINGMGF/mgfscent-updates --json isDraft --jq .isDraft)" = true
+          gh release upload v3.0.1 releases/v3.0.1/MGF_SCENT_C5_V3_0_1_upgrade_app.bin releases/v3.0.1/MGF_SCENT_C5_V3_0_1.zip releases/v3.0.1/LIRE_MOI_3_0_1.md --repo HOLDINGMGF/mgfscent-updates
+          python3 tools/publish_release.py --repository HOLDINGMGF/mgfscent-updates --tag v3.0.1
