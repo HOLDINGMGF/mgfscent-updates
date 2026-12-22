@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "product": "MGF-SCENT-C5-R3",
+  "chip": "esp32c5",
+  "version": "3.0.2",
+  "version_code": 30002,
+  "size": 2273648,
+  "sha256": "16d0efa661ef31eacf90dacf912fb26245dfa934459a593a18274b08d8d93c57",
+  "url": "https://github.com/HOLDINGMGF/mgfscent-updates/releases/download/v3.0.2/MGF_SCENT_C5_V3_0_2_upgrade_app.bin"
+}
